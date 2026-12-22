@@ -48,21 +48,3 @@ class FocusPointForm(forms.ModelForm):
     class Meta:
         model = FocusPoint
         fields = ["path", "x", "y"]
-
-    def save(self, commit=True):
-        instance = super().save(commit=commit)
-
-        from imagekit.cachefiles import ImageCacheFile
-
-        image_path = instance.path
-        with default_storage.open(image_path) as source_file:
-            for id in generator_registry.get_ids():
-                image_generator = generator_registry.get(id, source=source_file)
-                cached = ImageCacheFile(image_generator)
-                if cached.cachefile_backend.exists(cached):
-                    # Regenerate existing versions
-                    cached.generate(force=True)
-
-        return instance
-
-
